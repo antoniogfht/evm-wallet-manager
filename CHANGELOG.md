@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-24
+
+### Security
+
+- An RPC that never stops sending is cut off after 10 MB. Before, it could fill the memory of the computer or the browser tab until the request timed out.
+- When you add a network, the error no longer repeats the first characters of what the address answered.
+
 ## [2.0.0] - 2026-12-23
 
 First version of **EVM Multi-Wallet Manager**. It started from version 1 of [BSC Multi-Wallet Manager](https://github.com/antoniogfht/bsc-multi-wallet-manager), which continues in its own repository for BNB Smart Chain only. A `data` folder from version 1 can be used here: wallets, history and settings are kept.

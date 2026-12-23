@@ -7,6 +7,7 @@ import { cleanText } from './chain.ts';
 import { AppError, errorMessage } from './errors.ts';
 import type { NetworkDef } from './networks.ts';
 import { redact } from './logger.ts';
+import { readAnswer } from './rpc.ts';
 import { formatUnits, maxBig } from './units.ts';
 
 const KNOWN: readonly KnownNetwork[] = known;
@@ -108,9 +109,21 @@ export function mayHoldKey(url: string): boolean {
   return search !== '' || [...pathname.split('/'), ...hostname.split('.')].some((part) => part.length >= 20);
 }
 
-/** Asks an unknown RPC which network it serves. */
+function chainIdIn(answer: string): number {
+  try {
+    const result = (JSON.parse(answer) as { result?: unknown } | null)?.result;
+    return typeof result === 'string' ? Number(result) : NaN;
+  } catch {
+    return NaN;
+  }
+}
+
+/**
+ * Asks an unknown RPC which network it serves. The user chooses the address, `assertRpcUrl` has checked it, and the
+ * guard in `app.ts` keeps other websites from calling this. What the server said is never repeated: it may be a private page.
+ */
 export async function readChainId(url: string, timeoutMs: number): Promise<ChainId> {
-  let id: number;
+  let answer: string;
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -119,11 +132,11 @@ export async function readChainId(url: string, timeoutMs: number): Promise<Chain
       signal: AbortSignal.timeout(timeoutMs),
       redirect: 'error',
     });
-    const body = (await res.json()) as { result?: unknown };
-    id = typeof body.result === 'string' ? Number(body.result) : NaN;
+    answer = await readAnswer(res);
   } catch (err) {
     throw new AppError('RPC_UNAVAILABLE', `Could not connect to this RPC: ${redact(errorMessage(err)).slice(0, 160)}`, 502);
   }
+  const id = chainIdIn(answer);
   if (!Number.isSafeInteger(id) || id <= 0) throw new AppError('BAD_RPC_URL', 'This address did not answer like the RPC of an EVM network');
   return id;
 }

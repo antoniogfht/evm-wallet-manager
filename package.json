@@ -1,6 +1,6 @@
 {
   "name": "evm-wallet-manager",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "An open-source multi-wallet manager for EVM networks that runs on your own computer: token tracking, batch transfers, automated gas funding and sweep.",
   "type": "module",

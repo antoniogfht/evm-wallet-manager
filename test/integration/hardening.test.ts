@@ -1,11 +1,15 @@
 /** Regression tests for issues found in the pre-release security review, against a local test chain. */
 
 import { rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../../server/app.ts';
 import { AppError } from '../../server/core/errors.ts';
 import type { FetchLike } from '../../server/core/indexers.ts';
+import { RpcPool } from '../../server/core/rpc.ts';
 import { DEFAULT_SETTINGS } from '../../server/core/settings.ts';
 import { Services } from '../../server/services.ts';
 import type { Address } from '../../shared/types.ts';
@@ -283,5 +287,77 @@ describe('publicly known test keys on BNB Smart Chain mainnet (chain ID 56, loca
     expect(shown).not.toContain(key);
     expect(shown).not.toContain(encodeURIComponent(key));
     await s.close();
+  });
+});
+
+describe('an RPC address that is not an honest RPC', () => {
+  let rig: Rig;
+  let requests: number;
+  let answer: (res: ServerResponse) => void;
+  const server = createServer((_req, res) => {
+    requests++;
+    answer(res);
+  });
+  const url = (): string => `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  beforeAll(() => new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready)));
+  afterAll(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  beforeEach(() => {
+    rig = new Rig(chain);
+    requests = 0;
+  });
+  afterEach(() => rig.dispose());
+
+  it('is cut off when it never stops sending', async () => {
+    let sentMb = 0;
+    answer = (res) => {
+      const chunk = Buffer.alloc(1024 * 1024, '0');
+      res.write('{"jsonrpc":"2.0","id":1,"result":"0x');
+      const send = (): void => {
+        while (!res.destroyed && sentMb < 2000) {
+          sentMb++;
+          if (!res.write(chunk)) return void res.once('drain', send);
+        }
+      };
+      send();
+    };
+    await expect(rig.services.detectNetwork(url())).rejects.toThrow('Could not connect to this RPC: The response is too large');
+    const pool = new RpcPool({ chainId: 31337, urls: [{ url: url(), custom: true }], timeoutMs: 10_000, requestsPerSecond: 100 });
+    expect((await pool.probe()).endpoints).toMatchObject([{ healthy: false, error: 'The response is too large' }]);
+    // The rest is what the two connections had buffered.
+    expect(sentMb).toBeLessThan(100);
+  });
+
+  it.each(['SECRET-abc private page', '"SECRET-abc"', 'null', '[]', '{"result":{"a":"SECRET-abc"}}', ''])(
+    'its answer (%s) is not repeated in the error',
+    async (text) => {
+      answer = (res) => res.end(text);
+      await expect(rig.services.detectNetwork(url())).rejects.toThrow(/^This address did not answer like the RPC of an EVM network$/);
+    },
+  );
+
+  it('cannot be contacted by another website through the app', async () => {
+    answer = (res) => res.end('{}');
+    const app = buildApp(rig.services, { webDir: null });
+    const token = { host: HOST, 'x-bmw-token': rig.services.csrfToken };
+    const calls = [
+      { method: 'POST', url: '/api/networks/detect', payload: { rpcUrl: url() } },
+      { method: 'POST', url: '/api/networks', payload: { rpcUrl: url(), name: 'x', nativeSymbol: 'X', explorer: null, isTest: false } },
+      { method: 'PUT', url: '/api/settings/rpcs', payload: { urls: [url()] } },
+    ] as const;
+    for (const call of calls) {
+      for (const headers of [
+        { host: HOST },
+        { ...token, origin: 'https://evil.example' },
+        { ...token, 'sec-fetch-site': 'cross-site' },
+        { ...token, host: 'evil.example:3000' },
+      ]) {
+        expect((await app.inject({ ...call, headers })).statusCode, `${call.url} ${JSON.stringify(headers)}`).toBe(403);
+      }
+    }
+    expect(requests).toBe(0);
+    await app.close();
   });
 });
