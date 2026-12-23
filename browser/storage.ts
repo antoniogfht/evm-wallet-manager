@@ -19,6 +19,7 @@ export async function openStorage(): Promise<void> {
     try {
       const pool = await sqlite3.installOpfsSAHPoolVfs({
         name: 'bmw',
+        // The name of the project this app started from. Browsers already hold wallets in this folder, so it must not change.
         directory: '/bsc-multi-wallet-manager',
         initialCapacity: 6,
         clearOnInit: false,

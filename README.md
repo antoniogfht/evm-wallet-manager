@@ -4,9 +4,9 @@ An open-source app that runs on your own Windows computer, or in your browser, a
 
 Website: <https://evm-wallet-manager.pages.dev/>.
 
-Web version: <https://evm-wallet-manager.pages.dev/app/>. It works with **real networks**, so every transaction uses real assets. Until version 1 the address was `bsc-wallet-manager.pages.dev`, which still opens for people who saved wallets there. No other website asks for a private key on behalf of this project.
+Web version: <https://evm-wallet-manager.pages.dev/app/>. It works with **real networks**, so every transaction uses real assets. No other website asks for a private key on behalf of this project.
 
-The project was called BSC Multi-Wallet Manager before version 2. This repository still has the old name.
+Only need BNB Smart Chain? [BSC Multi-Wallet Manager](https://github.com/antoniogfht/bsc-multi-wallet-manager) is the version this project started from, with its own repository and website.
 
 Hướng dẫn tiếng Việt: [docs/vi/getting-started.md](docs/vi/getting-started.md).
 
@@ -125,7 +125,7 @@ The Windows app is the safer choice, see [SECURITY.md](SECURITY.md#the-web-versi
 2. Get the source code:
 
    ```powershell
-   git clone https://github.com/antoniogfht/bsc-multi-wallet-manager.git
+   git clone https://github.com/antoniogfht/evm-wallet-manager.git
    ```
 
    Without Git, use **Code → Download ZIP** on the GitHub page and unpack it. If Windows shows a SmartScreen warning for the `.bat` files, read them first: each is a short text file that starts Node.js.

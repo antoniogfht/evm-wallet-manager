@@ -70,6 +70,7 @@ export function runBackend(ownNetworks: boolean): void {
     log.error(`Unhandled promise rejection: ${errorMessage(e.reason)}`);
   });
 
+  // Must not change either: a tab with an older version has to be kept away from the same database.
   navigator.locks
     .request('bsc-multi-wallet-manager', { signal: AbortSignal.timeout(3000) }, async () => {
       try {

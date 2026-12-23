@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [2.0.0] - 2026-12-23
 
-The app is now called **EVM Multi-Wallet Manager**. Your data, wallets and settings from version 1 are kept.
+First version of **EVM Multi-Wallet Manager**. It started from version 1 of [BSC Multi-Wallet Manager](https://github.com/antoniogfht/bsc-multi-wallet-manager), which continues in its own repository for BNB Smart Chain only. A `data` folder from version 1 can be used here: wallets, history and settings are kept.
 
 ### Added
 
@@ -20,7 +20,7 @@ The app is now called **EVM Multi-Wallet Manager**. Your data, wallets and setti
 
 ### Changed
 
-- The web version has a new address, <https://evm-wallet-manager.pages.dev/app/>. The old one, `bsc-wallet-manager.pages.dev/app/`, stays open for wallets saved there.
+- The web version of this app is at <https://evm-wallet-manager.pages.dev/app/>. Browsers store wallets per address, so wallets saved at `bsc-wallet-manager.pages.dev/app/` stay with the BSC version.
 - The network is chosen on the Dashboard instead of in Settings.
 - A batch can be started, resumed or retried only while its own network is selected.
 - `1rpc.io` is no longer used, because it often refused requests.
@@ -31,7 +31,7 @@ The app is now called **EVM Multi-Wallet Manager**. Your data, wallets and setti
 
 ## [1.0.0] - 2026-12-14
 
-First public version of the source code.
+First public version of the source code, published as BSC Multi-Wallet Manager.
 
 ### Features
 

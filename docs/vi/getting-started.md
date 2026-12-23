@@ -2,7 +2,7 @@
 
 Đây là bản tiếng Việt của phần hướng dẫn sử dụng. Các tài liệu pháp lý, bảo mật và quyền riêng tư chỉ có bản tiếng Anh: [LICENSE](../../LICENSE), [DISCLAIMER.md](../../DISCLAIMER.md), [SECURITY.md](../../SECURITY.md), [PRIVACY.md](../../PRIVACY.md).
 
-Ứng dụng chạy ngay trên máy Windows của bạn để quản lý nhiều ví trên các mạng EVM như Ethereum, BNB Smart Chain, Base, Arbitrum: xem số dư, gom token từ nhiều ví về một ví, tự cấp phí gas rồi thu hồi phần dư. Trước phiên bản 2, ứng dụng tên là BSC Multi-Wallet Manager.
+Ứng dụng chạy ngay trên máy Windows của bạn để quản lý nhiều ví trên các mạng EVM như Ethereum, BNB Smart Chain, Base, Arbitrum: xem số dư, gom token từ nhiều ví về một ví, tự cấp phí gas rồi thu hồi phần dư. Nếu chỉ dùng BNB Smart Chain, bạn có thể chọn [BSC Multi-Wallet Manager](https://github.com/antoniogfht/bsc-multi-wallet-manager), có kho mã và trang web riêng.
 
 Dự án không có máy chủ riêng và không thu thập dữ liệu của bạn. Private key chỉ được dùng để ký ngay trên máy bạn. Địa chỉ ví và giao dịch đã ký thì phải gửi tới RPC, còn nguồn dữ liệu token nhận địa chỉ ví.
 
@@ -14,7 +14,7 @@ Mở <https://evm-wallet-manager.pages.dev/app/>, không cần tải hay cài g�
 
 - Bản web có sẵn 13 mạng chính. Muốn tự thêm mạng khác, bạn phải cho phép trang kết nối tới máy chủ ngoài danh sách cố định. Xem [Chọn mạng](rpc-and-tokens.md#tự-thêm-mạng).
 - Bản web đã được thử trên chuỗi giả lập, chưa thử bằng tiền thật. Hãy bắt đầu với một ví và số tiền nhỏ.
-- Hãy kiểm tra thanh địa chỉ trước khi nhập private key. Địa chỉ cũ `bsc-wallet-manager.pages.dev/app/` cũng của dự án này và vẫn mở cho người đã lưu ví ở đó. Ví không tự chuyển sang địa chỉ mới, bạn cần import lại.
+- Hãy kiểm tra thanh địa chỉ trước khi nhập private key. Địa chỉ `bsc-wallet-manager.pages.dev/app/` là của bản riêng cho BNB Smart Chain. Hai bản lưu ví tách biệt nhau.
 - Private key và dữ liệu nằm trong trình duyệt của bạn, trang web không nhận được. Xóa dữ liệu trình duyệt là mất danh sách ví, lịch sử và kho mã hóa.
 - Mỗi lần chỉ mở được một tab. Giữ tab mở khi đang chuyển. Nếu lỡ đóng, hãy mở lại trang, nạp lại khóa rồi bấm **Resume**.
 - Bản Windows an toàn hơn, vì mã không bị tải lại mỗi lần mở.

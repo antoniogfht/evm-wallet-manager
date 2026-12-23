@@ -77,7 +77,7 @@ The web version signs in your browser and has no server that receives keys. It h
 | Point | Explanation |
 | --- | --- |
 | You trust the website each time you open it | The code is downloaded again on every visit. Someone who takes over the GitHub or Cloudflare account of the project could publish code that steals keys. The Windows app changes only when you update it |
-| Copies of the website | A fake page looks the same and can take your keys. The only address is `https://evm-wallet-manager.pages.dev/app/`. The address used before version 2, `https://bsc-wallet-manager.pages.dev/app/`, belongs to this project too and stays open for wallets saved there |
+| Copies of the website | A fake page looks the same and can take your keys. The only address is `https://evm-wallet-manager.pages.dev/app/`. `https://bsc-wallet-manager.pages.dev/app/` belongs to the separate version for BNB Smart Chain only |
 | Browser extensions | An extension that can read every page can read a key while you paste it. Use a browser profile without extensions |
 | Storage | The database is in the private file storage of the browser, for this website only. It is not encrypted, except for the vault. Clearing the browser data deletes it |
 | Networks of your own | They need a server that is not in the fixed list, so you have to allow them first. The core then runs with permission to contact any https address, and the fixed list no longer stops stolen data from leaving the page. Turn it off in Settings when you do not need it |

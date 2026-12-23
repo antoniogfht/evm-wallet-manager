@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const APP_ID = 'bsc-multi-wallet-manager';
+export const APP_ID = 'evm-wallet-manager';
 
 const envFile = join(ROOT, '.env');
 if (existsSync(envFile) && process.loadEnvFile) process.loadEnvFile(envFile);

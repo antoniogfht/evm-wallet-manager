@@ -1,4 +1,4 @@
-# Read by Cloudflare Pages only. GitHub Pages ignores this file and uses the policy in the HTML.
+# Read by Cloudflare Pages. The HTML files carry the same policy, for any other server.
 /*
   Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff

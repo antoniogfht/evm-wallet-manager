@@ -15,8 +15,8 @@ Out of scope for now: hosted services that hold keys or data, user accounts, tel
 You need Windows 11, Git and Node.js 24 or later.
 
 ```powershell
-git clone https://github.com/antoniogfht/bsc-multi-wallet-manager.git
-cd bsc-multi-wallet-manager
+git clone https://github.com/antoniogfht/evm-wallet-manager.git
+cd evm-wallet-manager
 npm ci
 npm run check
 ```
