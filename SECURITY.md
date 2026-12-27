@@ -78,7 +78,7 @@ The web version signs in your browser and has no server that receives keys. It h
 | --- | --- |
 | You trust the website each time you open it | The code is downloaded again on every visit. Someone who takes over the GitHub or Cloudflare account of the project could publish code that steals keys. The Windows app changes only when you update it |
 | Copies of the website | A fake page looks the same and can take your keys. The only address is `https://evm-wallet-manager.pages.dev/app/`. `https://bsc-wallet-manager.pages.dev/app/` belongs to the separate version for BNB Smart Chain only |
-| Browser extensions | An extension that can read every page can read a key while you paste it. Use a browser profile without extensions |
+| Browser extensions | An extension that can read every page can read a key or seed phrase while you paste it. Use a browser profile without extensions |
 | Storage | The database is in the private file storage of the browser, for this website only. It is not encrypted, except for the vault. Clearing the browser data deletes it |
 | Networks of your own | They need a server that is not in the fixed list, so you have to allow them first. The core then runs with permission to contact any https address, and the fixed list no longer stops stolen data from leaving the page. Turn it off in Settings when you do not need it |
 | Closing the tab | Without a vault, the keys are gone. A running batch stops at once and continues after **Resume**, with the same crash recovery as the Windows app |
@@ -96,7 +96,7 @@ The web version works with real networks only, so every transaction uses real as
 - Locking the wallets overwrites the key buffers with zeros. By default this happens automatically after 15 idle minutes, except while a batch is running.
 - No API returns a private key, and there is no key export.
 - Logs and error messages go through a filter that hides long hexadecimal strings, URL paths and API keys. Import errors give the line number and never repeat the content.
-- Seed phrases are refused, and text that looks like a secret is never saved as a wallet label.
+- A seed phrase is used only to compute the private keys of the wallets you import. The phrase is never saved, logged or sent back, and text that looks like a secret is never saved as a wallet label.
 - Publicly known private keys are refused on every network with real assets, also as a destination. A public network with real assets cannot be added as a test network.
 
 **Access**

@@ -10,7 +10,7 @@ Master Gas Wallet ──coin──▶ Ví nguồn ──token──▶ Ví đíc
 
 ## Cài đặt Master Gas Wallet
 
-1. Vào **Gas Manager → Đặt Master Gas Wallet**, nhập private key hoặc chọn một ví đã import.
+1. Vào **Gas Manager → Đặt Master Gas Wallet**, nhập private key, nhập seed phrase hoặc chọn một ví đã import. Từ seed phrase chỉ lấy đúng một ví: chọn số thứ tự account (1 là ví đầu tiên, giống MetaMask), bấm **Xem địa chỉ** và so địa chỉ trước khi xác nhận. Seed phrase không được lưu.
 2. Nạp coin vào địa chỉ Master Gas Wallet **trên từng mạng bạn dùng**. Địa chỉ ở mạng nào cũng giống nhau, nhưng số dư thì tách riêng. Chỉ nạp đủ dùng, không dùng ví chứa tài sản lớn.
 3. Kiểm tra trạng thái **Master Gas Wallet sẵn sàng**.
 

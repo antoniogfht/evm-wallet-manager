@@ -14,6 +14,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { bytesToHex } from 'viem';
+import { english, generateMnemonic, mnemonicToAccount } from 'viem/accounts';
 import { allowedServers, ANY_SERVER, contentPolicy, isAllowed, WEB_CHAINS } from '../browser/networks.ts';
 import { ROOT_DIR } from '../server/config.ts';
 import type { Address, ApiErrorBody, AppState, Job, NetworkInfo, Portfolio } from '../shared/types.ts';
@@ -288,7 +290,8 @@ async function main(): Promise<void> {
 
   const token = await chain.deploy('TestToken', ['Demo USD', 'DUSD', 18]);
   const wallets = newWallets(8);
-  const master = newWallet();
+  const phrase = generateMnemonic(english);
+  const master = { address: mnemonicToAccount(phrase).address, hex: bytesToHex(mnemonicToAccount(phrase).getHdKey().privateKey as Uint8Array) };
   await chain.setBalance(master.address, BNB);
   for (const [i, w] of wallets.entries()) await chain.mint(token, w.address, BigInt(i + 1) * BNB);
   await chain.automine(false);
@@ -321,7 +324,15 @@ async function main(): Promise<void> {
   await page.shot('import');
   await page.click('Import 8 wallets');
   await until(async () => (await page.call<AppState>('GET', '/api/state')).dashboard.walletCount === 8, 'the import');
-  await page.call('POST', '/api/master', { privateKey: master.hex });
+  await page.eval("location.hash = '#/gas'");
+  await page.click('Set Master Gas Wallet');
+  await page.click('Enter a seed phrase');
+  await page.type('input.masked', phrase);
+  await page.click('Show address');
+  await page.sees(master.address);
+  await page.shot('master');
+  await page.click('Use as Master Gas Wallet');
+  await until(async () => (await page.call<AppState>('GET', '/api/state')).master?.address === master.address, 'the Master Gas Wallet');
   await until(async () => !(await page.call<AppState>('GET', '/api/state')).scan.running, 'the scan');
   await page.call('POST', '/api/scan', { discover: false });
   const holders = async (): Promise<Address[]> =>
@@ -372,12 +383,13 @@ async function main(): Promise<void> {
       return out + JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie;
     })()`);
   const keys = [...wallets, master].map((w) => w.hex.slice(2));
+  const phraseText = Buffer.from(phrase).toString('hex');
   const asText = keys.map((k) => Buffer.from(k).toString('hex'));
   const before = await stored();
   check('the database is in the private file system', before.length > 20_000, `${before.length}`);
   // The addresses are there, so the search below really looks at the saved data.
   check('the saved data contains the wallet addresses', wallets.every((w) => before.includes(Buffer.from(w.address).toString('hex'))));
-  check('no private key is saved without a vault', ![...keys, ...asText].some((k) => before.includes(k)));
+  check('no private key or seed phrase is saved without a vault', ![...keys, ...asText, phraseText].some((k) => before.includes(k)));
   const t = Date.now();
   await page.call('POST', '/api/vault/enable', { password: PASSWORD });
   console.log(`       vault created in ${Date.now() - t} ms`);

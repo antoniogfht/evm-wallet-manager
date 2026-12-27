@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-28
+
+### Added
+
+- Import wallets from seed phrases of 12 to 24 English words: choose **Import seed phrase** at the top of the import window. You decide how many wallets to take from each phrase. Only the private keys of these wallets are kept, never the phrase.
+- The Master Gas Wallet can be set from a seed phrase. Only one wallet of it is taken, by its account number, and its address is shown first.
+
 ## [2.0.1] - 2026-12-24
 
 ### Security

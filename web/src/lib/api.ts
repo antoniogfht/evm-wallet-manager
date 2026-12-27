@@ -29,6 +29,12 @@ const post = async <T = { ok: true }>(path: string, body: unknown = {}): Promise
 const put = async <T = { ok: true }>(path: string, body: unknown): Promise<T> =>
   (await send('PUT', path, body)).json() as Promise<T>;
 
+/** Account 1 is the first wallet of the phrase. */
+export interface PhraseWallet {
+  phrase: string;
+  account: number;
+}
+
 export interface TransferForm {
   /** 'native' = the network's own coin. */
   token: Address | 'native';
@@ -74,7 +80,8 @@ export const api = {
   destroyVault: () => post('/api/vault/destroy', { confirm: 'DELETE VAULT' }),
 
   wallets: () => get<WalletRow[]>('/api/wallets'),
-  importWallets: (text: string, dryRun: boolean) => post<ImportResult>('/api/wallets/import', { text, dryRun }),
+  /** With `accounts` the text holds seed phrases, and this many wallets are taken from each one. */
+  importWallets: (text: string, dryRun: boolean, accounts?: number) => post<ImportResult>('/api/wallets/import', { text, dryRun, accounts }),
   deleteWallets: (addresses: Address[]) => post('/api/wallets/delete', { addresses }),
   setLabel: (address: Address, label: string) => post('/api/wallets/label', { address, label }),
 
@@ -84,7 +91,9 @@ export const api = {
   deleteTokens: (addresses: Address[]) => post('/api/tokens/delete', { addresses }),
   scan: (discover: boolean, wallets?: Address[]) => post('/api/scan', { discover, ...(wallets ? { wallets } : {}) }),
 
-  setMaster: (input: { privateKey: string } | { address: Address }) => post<{ address: Address }>('/api/master', input),
+  /** The address of one wallet of a seed phrase. Nothing is saved. */
+  checkMaster: (input: PhraseWallet) => post<{ address: Address }>('/api/master/check', input),
+  setMaster: (input: { privateKey: string } | PhraseWallet | { address: Address }) => post<{ address: Address }>('/api/master', input),
   clearMaster: () => post('/api/master/clear'),
 
   jobs: () => get<JobSummary[]>('/api/jobs'),

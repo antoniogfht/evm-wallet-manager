@@ -185,7 +185,7 @@ export function Shell({ children, offline }: { children: ReactNode; offline: boo
           <p className="border-b border-line px-6 py-2 text-[13px] text-dim">
             {state.activeJobId
               ? tr('Keep this tab open until the batch is done. If it closes, open the page again, load the keys and click Resume.')
-              : tr('Transactions use real assets and cannot be reversed. Try one wallet with a small amount first. Enter private keys only at evm-wallet-manager.pages.dev.')}
+              : tr('Transactions use real assets and cannot be reversed. Try one wallet with a small amount first. Enter private keys and seed phrases only at evm-wallet-manager.pages.dev.')}
           </p>
         )}
         {scan.running && (

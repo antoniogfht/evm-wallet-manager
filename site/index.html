@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- No scripts, forms or outside resources. Only the web version in /app/ may ask for a private key, this page cannot. -->
+    <!-- No scripts, forms or outside resources. Only the web version in /app/ may ask for a private key or seed phrase, this page cannot. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <title>EVM Multi-Wallet Manager: collect tokens from many wallets into one</title>
@@ -140,7 +140,7 @@
         <dl class="facts">
           <div>
             <dt>Imports many wallets at once</dt>
-            <dd>Paste private keys or load a TXT or CSV file. The app derives the addresses and finds duplicates.</dd>
+            <dd>Paste private keys or seed phrases, or load a TXT or CSV file. The app derives the addresses and finds duplicates.</dd>
           </div>
           <div>
             <dt>Shows all balances together</dt>
@@ -235,7 +235,7 @@
         <h2>Check that you have the real one</h2>
         <div class="stack">
           <div class="notice">
-            <p><strong>The address of the web version is evm-wallet-manager.pages.dev/app/.</strong> Check it in the address bar before you enter a private key. Any other site, and any person, that asks for your private key is trying to steal from you. The app never asks for a seed phrase.</p>
+            <p><strong>The address of the web version is evm-wallet-manager.pages.dev/app/.</strong> Check it in the address bar before you enter a private key or seed phrase. Any other site, and any person, that asks for them is trying to steal from you. The app never saves a seed phrase.</p>
           </div>
           <p>For BNB Smart Chain only, there is a separate version, <a href="https://github.com/antoniogfht/bsc-multi-wallet-manager">BSC Multi-Wallet Manager</a>, at bsc-wallet-manager.pages.dev.</p>
           <p>The only source of the app is <a href="https://github.com/antoniogfht/evm-wallet-manager">github.com/antoniogfht/evm-wallet-manager</a>. The address of the web version is written there, in the README.</p>

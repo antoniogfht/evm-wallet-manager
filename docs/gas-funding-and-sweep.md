@@ -12,7 +12,7 @@ Master Gas Wallet ──coins──▶ Source wallet ──token──▶ Destin
 
 ## Setting the Master Gas Wallet
 
-1. Go to **Gas Manager → Set Master Gas Wallet**, then enter a private key or choose an imported wallet.
+1. Go to **Gas Manager → Set Master Gas Wallet**, then enter a private key, enter a seed phrase or choose an imported wallet. From a seed phrase only one wallet is taken: choose its account number (1 is the first one, as in MetaMask), click **Show address** and compare the address before you confirm. The phrase is not saved.
 2. Send coins to the address of the Master Gas Wallet, **on every network you use**. The address is the same everywhere, but the balances are separate. Send only what you need, and do not use a wallet that holds large assets.
 3. Check that the status says **Master Gas Wallet is ready**.
 

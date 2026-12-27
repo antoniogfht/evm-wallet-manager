@@ -7,6 +7,7 @@
 
 import { getAddress, isAddress } from 'viem';
 import { z } from 'zod';
+import { MAX_MASTER_ACCOUNT } from '../shared/constants.ts';
 import { fill, vietnameseOf } from '../shared/i18n.ts';
 import { EXPORT_VI } from '../shared/messages.vi.ts';
 import type { Address, ApiErrorBody, NetworkCandidate, Settings } from '../shared/types.ts';
@@ -14,7 +15,7 @@ import { searchKnown } from './core/customNetworks.ts';
 import { AppError, errorMessage } from './core/errors.ts';
 import { toCsv, toXlsx } from './core/exporter.ts';
 import type { Table } from './core/exporter.ts';
-import { looksLikeSecret } from './core/keyImport.ts';
+import { looksLikeSecret, MAX_IMPORT_LINES } from './core/keyImport.ts';
 import { log, redact } from './core/logger.ts';
 import { formatBnb, formatUnits, parseUnits } from './core/units.ts';
 import type { Services } from './services.ts';
@@ -43,8 +44,16 @@ const addresses = z.array(address).min(1).max(5000);
 const amount = z.string().trim().max(100);
 const password = z.string().max(1024);
 
+/** One wallet of a seed phrase. Account 1 is the first one. */
+const phraseWallet = z.object({ phrase: z.string().min(1).max(1000), account: z.number().int().min(1).max(MAX_MASTER_ACCOUNT) }).strict();
+
 const schemas = {
-  import: z.object({ text: z.string().max(1_500_000), dryRun: z.boolean() }),
+  import: z.object({
+    text: z.string().max(1_500_000),
+    dryRun: z.boolean(),
+    /** Given for seed phrases: the number of wallets to take from each one. */
+    accounts: z.number().int().min(1).max(MAX_IMPORT_LINES).optional(),
+  }),
   addresses: z.object({ addresses }),
   label: z.object({ address, label: z.string().trim().max(60) }),
   password: z.object({ password }),
@@ -57,7 +66,9 @@ const schemas = {
   master: z.union([
     z.object({ privateKey: z.string().min(1).max(200) }).strict(),
     z.object({ address }).strict(),
+    phraseWallet,
   ]),
+  phraseWallet,
   transfer: z.object({
     /** 'native' = transfer the network's own coin. */
     token: z.union([z.literal('native'), address]),
@@ -159,7 +170,7 @@ export function registerRoutes(app: ApiRouter, services: Services): void {
   app.get('/api/wallets', async () => portfolio.listWallets(services.chainId));
   app.post('/api/wallets/import', async (req) => {
     const b = parse(schemas.import, req.body);
-    const result = services.importWallets(b.text, b.dryRun);
+    const result = b.accounts === undefined ? services.importWallets(b.text, b.dryRun) : await services.importPhrases(b.text, b.dryRun, b.accounts);
     const changed = [...result.added, ...result.reattached];
     if (!b.dryRun && changed.length > 0) portfolio.scanNewWallets(services.chainId, changed);
     return result;
@@ -207,10 +218,11 @@ export function registerRoutes(app: ApiRouter, services: Services): void {
   // ---------- Master Gas Wallet ----------
   app.post('/api/master', async (req) => {
     const b = parse(schemas.master, req.body);
-    const master = services.setMaster(b);
+    const master = 'phrase' in b ? await services.setMasterFromPhrase(b) : services.setMaster(b);
     await portfolio.refreshPair(services.chainId, master, null).catch(() => undefined);
     return { address: master };
   });
+  app.post('/api/master/check', async (req) => ({ address: await services.phraseAddress(parse(schemas.phraseWallet, req.body)) }));
   app.post('/api/master/clear', async () => {
     services.clearMaster();
     return { ok: true };

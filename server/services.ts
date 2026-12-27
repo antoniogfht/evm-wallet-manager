@@ -29,9 +29,11 @@ import { INDEXERS } from './core/indexers.ts';
 import type { FetchLike } from './core/indexers.ts';
 import { JobStore } from './core/jobStore.ts';
 import { isPublicTestAddress, isWeakKey, MAX_IMPORT_LINES, parseKeyList, wipeParsed } from './core/keyImport.ts';
+import type { ParsedKey, ParseOutcome } from './core/keyImport.ts';
 import { log } from './core/logger.ts';
 import { buildNetworks } from './core/networks.ts';
 import type { FeeModel, NetworkDef } from './core/networks.ts';
+import { parsePhraseList, parsePhraseWallet } from './core/phraseImport.ts';
 import { Planner, PUBLIC_MASTER_REASON } from './core/planner.ts';
 import { PortfolioService } from './core/portfolio.ts';
 import { assertRpcUrl, RpcPool } from './core/rpc.ts';
@@ -361,11 +363,27 @@ export class Services {
   // ---------- Wallets and keys ----------
 
   importWallets(text: string, dryRun: boolean): ImportResult {
+    this.#assertCanImport(text);
+    return this.#addParsed(parseKeyList(text, { allowPublicTestKeys: this.network(this.chainId).isTest }), dryRun);
+  }
+
+  /** Imports the first `accounts` wallets of every seed phrase in the text. Only their private keys are kept. */
+  async importPhrases(text: string, dryRun: boolean, accounts: number): Promise<ImportResult> {
+    this.#assertCanImport(text);
+    const parsed = await parsePhraseList(text, { allowPublicTestKeys: this.network(this.chainId).isTest, accounts });
+    if (this.vault.locked) wipeParsed(parsed.keys);
+    this.#assertCanImport(text);
+    return this.#addParsed(parsed, dryRun);
+  }
+
+  #assertCanImport(text: string): void {
     if (text.split('\n').length > MAX_IMPORT_LINES) {
       throw new AppError('TOO_MANY', `You can import at most ${MAX_IMPORT_LINES} lines at a time`);
     }
     if (this.vault.locked) throw new AppError('VAULT_LOCKED', 'Unlock the vault before importing', 423);
-    const parsed = parseKeyList(text, { allowPublicTestKeys: this.network(this.chainId).isTest });
+  }
+
+  #addParsed(parsed: ParseOutcome, dryRun: boolean): ImportResult {
     const result: ImportResult = {
       dryRun,
       added: [],
@@ -423,6 +441,26 @@ export class Services {
     this.#dropMasterKeyIfUnlisted(address);
     this.settings.setMasterAddress(address);
     return address;
+  }
+
+  /** The address of one wallet of a seed phrase, to compare it before anything is saved. */
+  async phraseAddress(input: { phrase: string; account: number }): Promise<Address> {
+    const wallet = await this.#phraseWallet(input);
+    wallet.key.fill(0);
+    return wallet.address;
+  }
+
+  async setMasterFromPhrase(input: { phrase: string; account: number }): Promise<Address> {
+    this.#assertIdle('change the Master Gas Wallet');
+    const wallet = await this.#phraseWallet(input);
+    if (this.engine.activeJobId) wallet.key.fill(0);
+    this.#assertIdle('change the Master Gas Wallet');
+    this.vault.addKeys([wallet]);
+    return this.setMaster({ address: wallet.address });
+  }
+
+  #phraseWallet({ phrase, account }: { phrase: string; account: number }): Promise<ParsedKey> {
+    return parsePhraseWallet(phrase, account, this.network(this.chainId).isTest);
   }
 
   #isPublicKey(address: Address): boolean {

@@ -254,6 +254,7 @@ describe('publicly known test keys on BNB Smart Chain mainnet (chain ID 56, loca
     expect(await codeOf(() => s.planner.planTransfer(56, { ...request(wallets, dest), autoFund: true }))).toBe('PUBLIC_KEY');
     expect(await codeOf(() => s.planner.planSweep(56, wallets, 1))).toBe('PUBLIC_KEY');
     expect(await codeOf(() => s.setMaster({ address: PUBLIC_ADDRESS }))).toBe('PUBLIC_KEY');
+    expect(await codeOf(() => s.setMasterFromPhrase({ phrase: 'test test test test test test test test test test test junk', account: 1 }))).toBe('BAD_KEY');
     await s.close();
   });
 

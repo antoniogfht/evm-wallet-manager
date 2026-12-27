@@ -18,8 +18,8 @@ export interface ParseOutcome {
 
 export const MAX_IMPORT_LINES = 5000;
 
-const KEY_RE = /^(?:0x)?([0-9a-fA-F]{64})$/;
-const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+export const KEY_RE = /^(?:0x)?([0-9a-fA-F]{64})$/;
+export const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 
 /** Addresses of the public default keys (Anvil/Hardhat). Anyone has these private keys. */
 const PUBLIC_TEST_ADDRESSES = new Set<string>([
@@ -42,7 +42,7 @@ export function isWeakKey(key: Uint8Array): boolean {
   return key.subarray(0, 26).every((b) => b === 0);
 }
 
-const LABEL_HEADER_RE = /^(?:wallet[ _-]?)?(?:label|name|alias|tag|note|nhãn|tên|tên ví|ghi chú)$/i;
+export const LABEL_HEADER_RE = /^(?:wallet[ _-]?)?(?:label|name|alias|tag|note|nhãn|tên|tên ví|ghi chú)$/i;
 /** The shortest seed phrase has 12 words. */
 const SEED_WORDS = 12;
 
@@ -68,7 +68,7 @@ function describeInvalid(fields: string[]): string {
     return 'This is a wallet address, not a private key';
   }
   if (hasSeedPhrase(fields)) {
-    return 'This looks like a seed phrase. The app only accepts one private key per wallet, never a seed phrase';
+    return 'This looks like a seed phrase, not a private key. Choose seed phrase at the top of this window';
   }
   const hexish = fields.find((f) => /^(?:0x)?[0-9a-fA-F]+$/.test(f) && f.length > 20);
   if (hexish) {

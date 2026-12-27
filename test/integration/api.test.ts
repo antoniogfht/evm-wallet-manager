@@ -1,8 +1,10 @@
 /** HTTP layer: CSRF / DNS rebinding protection, mandatory confirmation, no key leaks. */
 
 import type { FastifyInstance, InjectOptions } from 'fastify';
+import { english, generateMnemonic, mnemonicToAccount } from 'viem/accounts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../../server/app.ts';
+import { addressFromKey } from '../../server/core/signer.ts';
 import type { Address, AppState, ImportResult, Job } from '../../shared/types.ts';
 import { newWallet, newWallets, Rig } from '../helpers/rig.ts';
 import { TestChain } from '../helpers/testchain.ts';
@@ -222,6 +224,44 @@ describe('the whole flow through the API', () => {
     expect(r.headers['content-disposition']).toContain('portfolio.xlsx');
     expect(r.text).toContain('Token balances');
     expect((await call('GET', '/api/export/portfolio.xlsx?lang=vi')).text).toContain('So du token');
+  });
+
+  it('imports seed phrases: the wallets get their keys, the phrase is not kept', async () => {
+    const phrase = generateMnemonic(english);
+    const expected = [0, 1, 2].map((addressIndex) => mnemonicToAccount(phrase, { addressIndex }).address);
+    const dry = (await call('POST', '/api/wallets/import', { text: phrase, dryRun: true, accounts: 3 })).body as ImportResult;
+    expect(dry).toMatchObject({ added: expected, errors: [] });
+    expect(rig.services.vault.has(expected[0] as Address)).toBe(false);
+    const done = await call('POST', '/api/wallets/import', { text: phrase, dryRun: false, accounts: 3 });
+    expect(done.body).toMatchObject({ added: expected });
+    for (const address of expected) {
+      expect(rig.services.vault.withKey(address, addressFromKey)).toBe(address);
+    }
+    // Without `accounts` the list holds private keys, and a phrase is refused.
+    const asKey = (await call('POST', '/api/wallets/import', { text: phrase, dryRun: false })).body as ImportResult;
+    expect(asKey).toMatchObject({ added: [], errors: [{ line: 1 }] });
+    expect((await call('POST', '/api/wallets/import', { text: phrase, dryRun: true, accounts: 0 })).status).toBe(400);
+  });
+
+  it('sets the Master Gas Wallet from one wallet of a seed phrase', async () => {
+    const phrase = generateMnemonic(english);
+    const third = mnemonicToAccount(phrase, { addressIndex: 2 }).address;
+    expect((await call('POST', '/api/master/check', { phrase, account: 3 })).body).toEqual({ address: third });
+    expect(rig.services.vault.size).toBe(0);
+    expect((await call('POST', '/api/master', { phrase, account: 3 })).body).toEqual({ address: third });
+    expect(rig.services.settings.masterAddress()).toBe(third);
+    // Only this wallet, and it does not join the list of source wallets.
+    expect(rig.services.vault.size).toBe(1);
+    expect(rig.services.vault.withKey(third, addressFromKey)).toBe(third);
+    expect(rig.services.portfolio.walletAddresses()).toEqual([]);
+
+    const twice = await call('POST', '/api/master', { phrase: `${phrase}\n${generateMnemonic(english)}`, account: 1 });
+    expect(twice).toMatchObject({ status: 400, body: { error: { message: 'Enter exactly one seed phrase' } } });
+    const wrong = await call('POST', '/api/master/check', { phrase: phrase.split(' ').slice(1).join(' '), account: 1 });
+    expect(wrong.status).toBe(400);
+    expect(wrong.text).toContain('This line has 11');
+    for (const account of [0, 1001, 1.5]) expect((await call('POST', '/api/master', { phrase, account })).status).toBe(400);
+    expect(rig.services.settings.masterAddress()).toBe(third);
   });
 
   it('locks the wallets and manages the encrypted vault through the API', async () => {

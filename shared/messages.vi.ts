@@ -31,14 +31,31 @@ export const SERVER_VI: Record<string, string> = {
   'The password is too simple': 'Mật khẩu quá đơn giản',
   'Unlock the vault before importing': 'Hãy mở khóa kho ví trước khi import',
   'Unlock the vault first': 'Hãy mở khóa kho ví trước',
+  'Enter exactly one seed phrase': 'Hãy nhập đúng một seed phrase',
   'Enter exactly one private key': 'Hãy nhập đúng một private key',
   'This wallet has no private key in memory': 'Ví này chưa có private key trong bộ nhớ',
   'Another copy of the app is using this data folder': 'Một bản khác của ứng dụng đang dùng thư mục dữ liệu này',
 
   // ---------- Import private keys ----------
   'This is a wallet address, not a private key': 'Đây là địa chỉ ví, không phải private key',
-  'This looks like a seed phrase. The app only accepts one private key per wallet, never a seed phrase':
-    'Trông giống seed phrase. Ứng dụng không nhận seed phrase, chỉ nhận private key từng ví',
+  'This looks like a seed phrase, not a private key. Choose seed phrase at the top of this window':
+    'Trông giống seed phrase, không phải private key. Hãy chọn seed phrase ở đầu cửa sổ này',
+  'This line has a private key. Choose private key at the top of this window':
+    'Dòng này có private key. Hãy chọn private key ở đầu cửa sổ này',
+  'No seed phrase found (12 to 24 English words)': 'Không tìm thấy seed phrase (12 đến 24 từ tiếng Anh)',
+  'A seed phrase has 12, 15, 18, 21 or 24 words. This line has {0}':
+    'Seed phrase có 12, 15, 18, 21 hoặc 24 từ. Dòng này có {0} từ',
+  'Word {0} of the seed phrase is not in the English word list. It may be misspelled':
+    'Từ thứ {0} của seed phrase không có trong danh sách từ tiếng Anh, có thể bị gõ sai',
+  'All words are valid, but together they are not a seed phrase. A word may be wrong or in the wrong place':
+    'Từng từ đều đúng nhưng ghép lại không phải seed phrase. Có thể sai một từ hoặc sai thứ tự',
+  'This line has more than one address. Use one line for each wallet': 'Dòng có nhiều địa chỉ. Mỗi ví dùng một dòng',
+  'The address on this line is not among the first {0} wallets of its seed phrase':
+    'Địa chỉ ghi trong dòng không nằm trong {0} ví đầu của seed phrase',
+  'This seed phrase is public or easy to guess, so anyone could take the funds. Import refused':
+    'Đây là seed phrase công khai/dễ đoán, ai cũng có thể rút tiền. Từ chối import',
+  'You can import at most {0} wallets at a time. Lower the number of wallets per seed phrase':
+    'Mỗi lần chỉ import tối đa {0} ví. Hãy giảm số ví lấy từ mỗi seed phrase',
   'A private key must have exactly 64 hex characters (this line has {0})':
     'Private key phải có đúng 64 ký tự hex (dòng này có {0})',
   'No valid private key found (64 hex characters)': 'Không tìm thấy private key hợp lệ (64 ký tự hex)',

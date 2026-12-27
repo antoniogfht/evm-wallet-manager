@@ -4,7 +4,7 @@ An open-source app that runs on your own Windows computer, or in your browser, a
 
 Website: <https://evm-wallet-manager.pages.dev/>.
 
-Web version: <https://evm-wallet-manager.pages.dev/app/>. It works with **real networks**, so every transaction uses real assets. No other website asks for a private key on behalf of this project.
+Web version: <https://evm-wallet-manager.pages.dev/app/>. It works with **real networks**, so every transaction uses real assets. No other website asks for a private key or seed phrase on behalf of this project.
 
 Only need BNB Smart Chain? [BSC Multi-Wallet Manager](https://github.com/antoniogfht/bsc-multi-wallet-manager) is the version this project started from, with its own repository and website.
 
@@ -37,7 +37,7 @@ Hướng dẫn tiếng Việt: [docs/vi/getting-started.md](docs/vi/getting-star
 
 | Area | What it does |
 | --- | --- |
-| Wallets | Import private keys from a text box, TXT or CSV, derive the addresses, find duplicates, label, search, export addresses and balances |
+| Wallets | Import private keys or seed phrases from a text box, TXT or CSV, derive the addresses, find duplicates, label, search, export addresses and balances |
 | Networks | Choose one of 13 main networks on the Dashboard, or add any other EVM network by its RPC |
 | Balances | Read coin and token balances on-chain through Multicall3, per token or per wallet, with reference prices in USD |
 | Token discovery | Find tokens held by a wallet through public data sources or your own API keys. Every balance, name and decimal count is read again on-chain |
@@ -186,7 +186,7 @@ The project collects no data and has no analytics. To work, the app does contact
 
 ## Known limitations
 
-- **Private keys only.** Seed phrases and hardware wallets are not supported.
+- **Private keys and English seed phrases only.** Hardware wallets, phrases with an additional password (the "25th word") and other derivation paths are not supported.
 - **No fee bump or replacement.** A transaction that stays unconfirmed is kept as Pending and tracked in the background.
 - **One batch at a time,** on one network. Within a batch, several wallets run in parallel. An interrupted batch continues only while its own network is selected.
 - **No bridge and no swap.** Assets stay on their network.

@@ -103,8 +103,15 @@ export const UI_VI = {
   'Import {0} {0|wallet|wallets}': 'Import {0} ví',
   'Check': 'Kiểm tra',
   'Private key list': 'Danh sách private key',
-  'One key per line (64 hex characters, with or without 0x). A CSV may also have label and address columns. Seed phrases are not accepted.':
-    'Mỗi dòng một khóa (64 ký tự hex, có hoặc không có 0x). Với CSV có thể thêm cột nhãn và địa chỉ. Không nhận seed phrase.',
+  'One key per line (64 hex characters, with or without 0x). A CSV may also have label and address columns.':
+    'Mỗi dòng một khóa (64 ký tự hex, có hoặc không có 0x). Với CSV có thể thêm cột nhãn và địa chỉ.',
+  'Seed phrase list': 'Danh sách seed phrase',
+  'One seed phrase per line (12 to 24 English words). A CSV may also have label and address columns.':
+    'Mỗi dòng một seed phrase (12 đến 24 từ tiếng Anh). Với CSV có thể thêm cột nhãn và địa chỉ.',
+  'Wallets per seed phrase': 'Số ví lấy từ mỗi seed phrase',
+  "Taken in order from the first one (Account 1, 2, 3… in MetaMask, path m/44'/60'/0'/0/n). A line with an address imports only that wallet.":
+    "Lấy lần lượt từ ví đầu tiên (Account 1, 2, 3… trong MetaMask, đường dẫn m/44'/60'/0'/0/n). Dòng có ghi địa chỉ thì chỉ import đúng ví đó.",
+  'The seed phrase itself is not saved.': 'Bản thân seed phrase không được lưu.',
   'Choose TXT / CSV file': 'Chọn file TXT / CSV',
   'Hide content': 'Ẩn nội dung',
   'Show content': 'Hiện nội dung',
@@ -527,6 +534,15 @@ export const UI_VI = {
   'Set Master Gas Wallet': 'Đặt Master Gas Wallet',
   'Use as Master Gas Wallet': 'Đặt làm Master Gas Wallet',
   'Enter a private key': 'Nhập private key',
+  'Enter a seed phrase': 'Nhập seed phrase',
+  'Seed phrase of the Master Gas Wallet': 'Seed phrase của Master Gas Wallet',
+  '12 to 24 English words. The phrase is not saved, only the private key of the one wallet you choose.':
+    '12 đến 24 từ tiếng Anh. Seed phrase không được lưu, chỉ lưu private key của đúng một ví bạn chọn.',
+  'Account number': 'Số thứ tự account',
+  'Account 1 is the first wallet, as in MetaMask. Only this one wallet is used.':
+    'Account 1 là ví đầu tiên, giống MetaMask. Chỉ dùng đúng một ví này.',
+  'Show address': 'Xem địa chỉ',
+  'Is this your Master Gas Wallet?': 'Đây có đúng là Master Gas Wallet của bạn?',
   'Choose an imported wallet': 'Chọn ví đã import',
   'Private key of the Master Gas Wallet': 'Private key của Master Gas Wallet',
   'The key is encrypted with your vault password and saved on this computer.':
@@ -692,8 +708,8 @@ export const UI_VI = {
     'Trình duyệt này không cho trang lưu dữ liệu. Cửa sổ ẩn danh thường chặn việc này. Hãy dùng cửa sổ thường trên Chrome, Edge, Firefox hoặc Safari bản mới.',
   'Your saved data could not be opened. Nothing was deleted. Details: {0}': 'Không mở được dữ liệu đã lưu. Không có gì bị xóa. Chi tiết: {0}',
   'Try again': 'Thử lại',
-  'Transactions use real assets and cannot be reversed. Try one wallet with a small amount first. Enter private keys only at evm-wallet-manager.pages.dev.':
-    'Giao dịch dùng tài sản thật và không thể đảo ngược. Hãy thử một ví với số tiền nhỏ trước. Chỉ nhập private key tại evm-wallet-manager.pages.dev.',
+  'Transactions use real assets and cannot be reversed. Try one wallet with a small amount first. Enter private keys and seed phrases only at evm-wallet-manager.pages.dev.':
+    'Giao dịch dùng tài sản thật và không thể đảo ngược. Hãy thử một ví với số tiền nhỏ trước. Chỉ nhập private key và seed phrase tại evm-wallet-manager.pages.dev.',
   'Keep this tab open until the batch is done. If it closes, open the page again, load the keys and click Resume.':
     'Giữ tab này mở cho tới khi đợt chạy xong. Nếu lỡ đóng, hãy mở lại trang, nạp lại khóa rồi bấm Resume.',
   'The keys will be encrypted with your vault password and saved in this browser.':

@@ -53,7 +53,7 @@ const argumentOf = ({ node, src }: Found, names: RegExp): boolean =>
 /** Technical terms that stay the same in both languages. */
 const TERMS = [
   ...['Block', 'Blockchain', 'CSV', 'Cancel', 'Cancelled', 'Completed'],
-  ...['Contract', 'Contract address', 'EVM Multi-Wallet', 'Excel', 'Failed', 'Gas', 'Gas Funding', 'Gas Manager', 'Import private key', 'Manager', 'Pending'],
+  ...['Contract', 'Contract address', 'EVM Multi-Wallet', 'Excel', 'Failed', 'Gas', 'Gas Funding', 'Gas Manager', 'Import private key', 'Import seed phrase', 'Manager', 'Pending'],
   ...['Private key', 'Processing', 'RPC', 'RPC URL', 'Skipped', 'Success', 'Sweep', 'Token', 'Tx hash', 'USD', 'gwei'],
 ];
 /** Product names and HTTP status lines in server messages. */

@@ -1,5 +1,6 @@
 import { Fuel, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { MAX_MASTER_ACCOUNT } from '../../../shared/constants.ts';
 import type { Address, Job } from '../../../shared/types.ts';
 import { JobPreview } from '../components/JobPreview.tsx';
 import { TxTable } from '../components/TxTable.tsx';
@@ -18,13 +19,21 @@ function MasterDialog({ onClose }: { onClose: () => void }) {
   const { vault } = useReadyState();
   const { data: wallets } = useWallets();
   const { busy, run } = useAction();
-  const [tab, setTab] = useState<'key' | 'wallet'>('key');
+  const [tab, setTab] = useState<'key' | 'phrase' | 'wallet'>('key');
   const [key, setKey] = useState('');
+  const [phrase, setPhrase] = useState('');
+  const [account, setAccount] = useState(1);
+  /** Address of the seed phrase and account above, shown before it is used. */
+  const [found, setFound] = useState<Address | null>(null);
   const [address, setAddress] = useState('');
+  const validAccount = Number.isInteger(account) && account >= 1 && account <= MAX_MASTER_ACCOUNT;
+  const ready = tab === 'key' ? key.trim() !== '' : tab === 'phrase' ? found !== null : address !== '';
   const usable = (wallets ?? []).filter((w) => w.hasKey);
   const submit = (): void => {
-    const input = tab === 'key' ? { privateKey: key.trim() } : { address: address as Address };
+    const input = tab === 'phrase' ? { phrase, account } : tab === 'key' ? { privateKey: key.trim() } : { address: address as Address };
     setKey('');
+    setPhrase('');
+    setFound(null);
     void run(() => api.setMaster(input), tr('The Master Gas Wallet is set')).then((r) => {
       if (r) onClose();
     });
@@ -36,9 +45,20 @@ function MasterDialog({ onClose }: { onClose: () => void }) {
       footer={
         <>
           <Button onClick={onClose}>{tr('Close')}</Button>
-          <Button tone="primary" busy={busy} disabled={tab === 'key' ? key.trim() === '' : address === ''} onClick={submit}>
-            {tr('Use as Master Gas Wallet')}
-          </Button>
+          {tab === 'phrase' && !found ? (
+            <Button
+              tone="primary"
+              busy={busy}
+              disabled={phrase.trim() === '' || !validAccount}
+              onClick={() => void run(() => api.checkMaster({ phrase, account })).then((r) => setFound(r?.address ?? null))}
+            >
+              {tr('Show address')}
+            </Button>
+          ) : (
+            <Button tone="primary" busy={busy} disabled={!ready} onClick={submit}>
+              {tr('Use as Master Gas Wallet')}
+            </Button>
+          )}
         </>
       }
     >
@@ -48,17 +68,57 @@ function MasterDialog({ onClose }: { onClose: () => void }) {
           onChange={setTab}
           options={[
             ['key', tr('Enter a private key')],
+            ['phrase', tr('Enter a seed phrase')],
             ['wallet', tr('Choose an imported wallet')],
           ]}
         />
-        {tab === 'key' ? (
+        {tab === 'phrase' && (
+          <fieldset disabled={busy} className="space-y-4">
+            <Field label={tr('Seed phrase of the Master Gas Wallet')} hint={tr('12 to 24 English words. The phrase is not saved, only the private key of the one wallet you choose.')}>
+              {(id) => (
+                <SecretInput
+                  id={id}
+                  value={phrase}
+                  onChange={(e) => {
+                    setPhrase(e.target.value);
+                    setFound(null);
+                  }}
+                  onPaste={(e) => {
+                    // A one-line field drops line breaks, which would join the words of a phrase with one word per line.
+                    e.preventDefault();
+                    setPhrase(e.clipboardData.getData('text').trim().replace(/\s+/g, ' '));
+                    setFound(null);
+                  }}
+                />
+              )}
+            </Field>
+            <NumberField
+              label={tr('Account number')}
+              value={account}
+              onChange={(n) => {
+                setAccount(n);
+                setFound(null);
+              }}
+              min={1}
+              max={MAX_MASTER_ACCOUNT}
+              hint={tr('Account 1 is the first wallet, as in MetaMask. Only this one wallet is used.')}
+            />
+            {found && (
+              <Notice tone="good" title={tr('Is this your Master Gas Wallet?')}>
+                <AddressText value={found} full />
+              </Notice>
+            )}
+          </fieldset>
+        )}
+        {tab === 'key' && (
           <Field
             label={tr('Private key of the Master Gas Wallet')}
             hint={vault.encrypted ? tr('The key is encrypted with your vault password and saved on this computer.') : tr('The key stays in memory only and is gone when the app closes.')}
           >
             {(id) => <SecretInput id={id} value={key} onChange={(e) => setKey(e.target.value)} />}
           </Field>
-        ) : (
+        )}
+        {tab === 'wallet' && (
           <Field label={tr('Wallet')} hint={usable.length === 0 ? tr('No wallet has its key in memory.') : undefined}>
             {(id) => (
               <select id={id} className="field font-mono text-[13px]" value={address} onChange={(e) => setAddress(e.target.value)}>

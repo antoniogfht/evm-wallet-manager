@@ -5,13 +5,17 @@ import { api } from '../lib/api.ts';
 import { useAction, useReadyState } from '../lib/hooks.ts';
 import { say, tr } from '../lib/i18n.ts';
 import { toast } from '../lib/toast.ts';
-import { Button, Dialog, Field, Notice } from './ui.tsx';
+import { Button, Dialog, Field, Notice, NumberField, Tabs } from './ui.tsx';
 
 const MAX_FILE = 1_000_000;
+/** The same limit as on the server. */
+const MAX_WALLETS = 5000;
 
 export function ImportDialog({ onClose }: { onClose: () => void }) {
   const { vault, network } = useReadyState();
   const { busy, run } = useAction();
+  const [mode, setMode] = useState<'keys' | 'phrases'>('keys');
+  const [accounts, setAccounts] = useState(1);
   const [text, setText] = useState('');
   const [visible, setVisible] = useState(false);
   const [check, setCheck] = useState<ImportResult | null>(null);
@@ -26,11 +30,14 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     setText('');
     onClose();
   };
+  const phrases = mode === 'phrases';
+  const validAccounts = !phrases || (Number.isInteger(accounts) && accounts >= 1 && accounts <= MAX_WALLETS);
+  const send = (dryRun: boolean): Promise<ImportResult> => api.importWallets(text, dryRun, phrases ? accounts : undefined);
   const ready = check ? check.added.length + check.reattached.length : 0;
 
   return (
     <Dialog
-      title="Import private key"
+      title={phrases ? 'Import seed phrase' : 'Import private key'}
       wide
       onClose={close}
       footer={
@@ -41,7 +48,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
               tone="primary"
               busy={busy}
               onClick={() =>
-                void run(() => api.importWallets(text, false), (r) => tr('Imported {0} {0|wallet|wallets}', r.added.length + r.reattached.length)).then((r) => {
+                void run(() => send(false), (r) => tr('Imported {0} {0|wallet|wallets}', r.added.length + r.reattached.length)).then((r) => {
                   if (r) close();
                 })
               }
@@ -52,8 +59,8 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             <Button
               tone="primary"
               busy={busy}
-              disabled={text.trim() === ''}
-              onClick={() => void run(() => api.importWallets(text, true)).then((r) => setCheck(r ?? null))}
+              disabled={text.trim() === '' || !validAccounts}
+              onClick={() => void run(() => send(true)).then((r) => setCheck(r ?? null))}
             >
               {tr('Check')}
             </Button>
@@ -61,10 +68,25 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="space-y-4">
+      <fieldset disabled={busy} className="space-y-4">
+        <Tabs
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setCheck(null);
+          }}
+          options={[
+            ['keys', 'Import private key'],
+            ['phrases', 'Import seed phrase'],
+          ]}
+        />
         <Field
-          label={tr('Private key list')}
-          hint={tr('One key per line (64 hex characters, with or without 0x). A CSV may also have label and address columns. Seed phrases are not accepted.')}
+          label={phrases ? tr('Seed phrase list') : tr('Private key list')}
+          hint={
+            phrases
+              ? tr('One seed phrase per line (12 to 24 English words). A CSV may also have label and address columns.')
+              : tr('One key per line (64 hex characters, with or without 0x). A CSV may also have label and address columns.')
+          }
         >
           {(id) => (
             <textarea
@@ -104,6 +126,20 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           />
         </div>
 
+        {phrases && (
+          <NumberField
+            label={tr('Wallets per seed phrase')}
+            value={accounts}
+            onChange={(n) => {
+              setAccounts(n);
+              setCheck(null);
+            }}
+            min={1}
+            max={MAX_WALLETS}
+            hint={tr("Taken in order from the first one (Account 1, 2, 3… in MetaMask, path m/44'/60'/0'/0/n). A line with an address imports only that wallet.")}
+          />
+        )}
+
         {check && (
           <div className="space-y-3">
             {ready > 0 && (
@@ -139,8 +175,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             ? tr('The keys will be encrypted with your vault password and saved on this computer.')
             : tr('The keys stay in memory only and are gone when the app closes. To save them, create an encrypted vault in Settings.')}
           {!network.isTest && ` ${tr('Private keys never leave this computer. Wallet addresses are sent to the RPC and to the enabled data providers to read balances and tokens.')}`}
+          {phrases && ` ${tr('The seed phrase itself is not saved.')}`}
         </p>
-      </div>
+      </fieldset>
     </Dialog>
   );
 }

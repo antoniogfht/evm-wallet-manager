@@ -14,7 +14,7 @@ Mở <https://evm-wallet-manager.pages.dev/app/>, không cần tải hay cài g�
 
 - Bản web có sẵn 13 mạng chính. Muốn tự thêm mạng khác, bạn phải cho phép trang kết nối tới máy chủ ngoài danh sách cố định. Xem [Chọn mạng](rpc-and-tokens.md#tự-thêm-mạng).
 - Bản web đã được thử trên chuỗi giả lập, chưa thử bằng tiền thật. Hãy bắt đầu với một ví và số tiền nhỏ.
-- Hãy kiểm tra thanh địa chỉ trước khi nhập private key. Địa chỉ `bsc-wallet-manager.pages.dev/app/` là của bản riêng cho BNB Smart Chain. Hai bản lưu ví tách biệt nhau.
+- Hãy kiểm tra thanh địa chỉ trước khi nhập private key hoặc seed phrase. Địa chỉ `bsc-wallet-manager.pages.dev/app/` là của bản riêng cho BNB Smart Chain. Hai bản lưu ví tách biệt nhau.
 - Private key và dữ liệu nằm trong trình duyệt của bạn, trang web không nhận được. Xóa dữ liệu trình duyệt là mất danh sách ví, lịch sử và kho mã hóa.
 - Mỗi lần chỉ mở được một tab. Giữ tab mở khi đang chuyển. Nếu lỡ đóng, hãy mở lại trang, nạp lại khóa rồi bấm **Resume**.
 - Bản Windows an toàn hơn, vì mã không bị tải lại mỗi lần mở.
@@ -87,7 +87,7 @@ Mọi thứ đều chỉnh được trong giao diện. Nếu muốn dùng file, 
 - **Token tính phí khi chuyển:** ví đích nhận ít hơn số gửi. Ứng dụng hiện số thực nhận sau khi giao dịch xong, không đoán trước ở bản xem trước.
 - **Giá USD** lấy từ DefiLlama và DexScreener, chỉ để tham khảo. Token không có giá hiện dấu "—", không tính vào tổng.
 - **Mỗi lúc chỉ chạy một đợt giao dịch.** Trong một đợt, nhiều ví chạy song song.
-- **Chỉ hỗ trợ private key,** không nhận seed phrase, không hỗ trợ ví cứng.
+- **Chỉ hỗ trợ private key và seed phrase tiếng Anh.** Không hỗ trợ ví cứng, seed phrase có thêm mật khẩu và đường dẫn ví khác.
 - Mới chạy thử trên Windows 11 với Node.js 26.15.
 
 ## Xử lý sự cố
